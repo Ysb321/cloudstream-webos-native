@@ -1,0 +1,19 @@
+{
+  "id": "org.csweb.tv.legacy",
+  "version": "0.9.2",
+  "type": "native",
+  "title": "CSWeb TV Legacy",
+  "appDescription": "CSWeb TV for older LG TVs with a 32-bit kernel (webOS 3.x, 4.x, early 5.x). Runs CloudStream extensions natively on the TV in a bundled ARMv7 ART runtime with bundled curl/mbedTLS. Ships no content or plugins. Free software (GPL-3.0-or-later).",
+  "iconUri": "https://raw.githubusercontent.com/sostk/cloudstream-webos-native/main/apps/csweb-tv/packaging/icons/largeIcon.png",
+  "sourceUrl": "https://github.com/sostk/cloudstream-webos-native",
+  "rootRequired": false,
+  "ipkUrl": "org.csweb.tv.legacy_0.9.2_arm.ipk",
+  "ipkHash": {
+    "sha256": "REPLACE_WITH_ACTUAL_SHA256_AT_RELEASE"
+  },
+  "manifestUrl": "https://github.com/sostk/cloudstream-webos-native/releases/latest/download/org.csweb.tv.legacy.manifest.json",
+  "category": "multimedia",
+  "requirements": {
+    "webosRelease": ">=3.0"
+  }
+}

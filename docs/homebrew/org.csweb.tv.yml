@@ -26,3 +26,35 @@ description: |
 # screenshots:
 #   - url: https://raw.githubusercontent.com/sostk/cloudstream-webos-native/main/docs/homebrew/screenshots/home.png
 #     caption: Home
+---
+# Legacy package: older LG webOS TVs with a 32-bit kernel (webOS 3.x–4.x, early 5.x).
+# Goes to packages/org.csweb.tv.legacy.yml in the same apps-repo.
+title: CSWeb TV Legacy
+iconUri: https://raw.githubusercontent.com/sostk/cloudstream-webos-native/main/apps/csweb-tv/packaging/icons/largeIcon.png
+manifestUrl: https://github.com/sostk/cloudstream-webos-native/releases/latest/download/org.csweb.tv.legacy.manifest.json
+category: multimedia
+pool: main
+requirements:
+  # Tested target: webOS 4.4.3, firmware 05.50.70, ARMv7 kernel.
+  webosRelease: '>=3.0'
+description: |
+  **For older LG TVs with a 32-bit kernel.** Install only if the main package fails to start
+  (kernel reports `armv7l` or the log shows `runtime: exited (code 127)` or `no HTTP transport`).
+
+  A native webOS app that runs [CloudStream](https://github.com/recloudstream/cloudstream) extensions
+  on the TV itself. The legacy package uses an ARMv7 Android runtime with bundled curl and mbedTLS,
+  so it works on firmware that lacks `libcurl.so.4` (before webOS 5.3.1).
+
+  **It comes with no content and no extensions.** You add extension repositories yourself.
+
+  - Extensions run unmodified on the TV in a bundled ARMv7 ART runtime
+  - Performance tuned for older hardware: reduced heap (128 MB), fewer worker threads (2),
+    30 fps render cap, smaller poster textures
+  - ACB video-plane fallback for firmware without SDL exported-window support
+  - Profiles, library, search and HLS/DASH playback
+
+  Free software (GPL-3.0-or-later). The package includes the licence notices and source locations
+  of everything it ships.
+# screenshots:
+#   - url: https://raw.githubusercontent.com/sostk/cloudstream-webos-native/main/docs/homebrew/screenshots/legacy-home.png
+#     caption: Home (legacy)
