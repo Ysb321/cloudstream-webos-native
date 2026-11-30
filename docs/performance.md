@@ -94,3 +94,41 @@ source's own requests (NTV: 4–6.5 s after asking).
 - Each plugin start tries to compile the plugin with dex2oat, which fails in about 8 ms because the
   boot image is not at the path dex2oat looks for; the class loader stage is 70–120 ms per plugin.
 - Home's first rows still depend on the source's own network requests.
+
+## Legacy performance tuning (old LG webOS TVs)
+
+Older TVs (webOS 3.x–4.x, ARMv7 kernel, Mali-G51/G71 GPUs) have tight budgets: ~256–512 MB free RAM,
+dual-core 1.0–1.2 GHz CPUs, and limited GPU fill-rate. The legacy package (`org.csweb.tv.legacy`) applies
+a different set of tuning constants from `src/app/legacy_performance.hpp`:
+
+| Parameter | Main (aarch64) | Legacy (armv7) | Why |
+|---|---|---|---|
+| Worker threads | 4 | 2 | Old TVs have 2–4 slow cores; 4 threads thrash the scheduler |
+| ART heap (`-Xmx`) | 256 MB | 128 MB | 32-bit address space and less free RAM; peak RSS is ~111 MB on aarch64 |
+| Render frame cap | uncapped (vsync) | 30 fps | Old Mali GPUs cannot fill 1080p at 60 fps with translucent surfaces |
+| Max parallel plugin loads | 3 | 1 | Reduce OOM risk during class initialization |
+| Plugin data blob limit | 2 MiB | 1 MiB | Lower writable memory budget |
+| HTTP conns per host | 4 | 2 | Old firmware TCP stack and RAM |
+
+The runtime launcher (`runtime_launcher.hpp`) picks the heap default at compile time: 128 MB for the
+legacy build, 256 MB for the main build. If ART cannot reserve the legacy heap, lower it further to
+96 MB (`runtime_launcher.hpp`).
+
+The main source (`main.cpp`) picks the worker thread count from `kLegacyWorkerThreads` (2 for legacy,
+4 for main). On legacy, it also sets `config.max_frame_time` to the 30 fps cap.
+
+The application startup log (`events.log`) includes a `legacy perf:` line on the legacy build showing
+every active tuning constant, so TV testers can confirm the settings are in effect without reading
+source code.
+
+### GPU and texture budget
+
+The theme's poster card sizes (220×330 main) are too large for old Mali GPUs to keep 64 in texture
+memory. The legacy constants reduce the target to 32 cached posters. A future change can scale the
+poster size itself; the constants are in place for it.
+
+### Not done yet (legacy)
+
+- Poster card size reduction (texture memory): the constants exist but no screen consumes them yet.
+- Adaptive frame rate: drop to 24 fps when the CPU temperature rises (read from `/sys/class/thermal/`).
+- Plugin class cache reuse across loads: currently each load recompiles the plugin's classes.

@@ -2,6 +2,7 @@
 #include "app/application.hpp"
 
 #include "app/deep_link.hpp"
+#include "app/legacy_performance.hpp"
 #include "core/core_dumps.hpp"
 #include "player/link_priority.hpp"
 #include "runtime/network_settings.hpp"
@@ -108,6 +109,14 @@ void Application::on_start(wnk::app::Context &ctx) {
 
     const std::string rt_dir = runtime_dir(app_dir);
     WNK_LOGI(kCat, "csweb: app %s, runtime %s, tmp %s", app_dir.c_str(), rt_dir.c_str(), tmp.c_str());
+#ifdef CSWEB_LEGACY
+    WNK_LOGI(kCat,
+             "legacy perf: workers=%d heap=%dMB max_parallel_loads=%d http_conns=%d "
+             "plugin_data_limit=%dKB max_frame_time=%.1fms",
+             kLegacyWorkerThreads, kLegacyHeapMb, kLegacyMaxParallelLoads,
+             kLegacyHttpMaxConnsPerHost, kLegacyPluginDataLimitBytes / 1024,
+             kLegacyMaxFrameTimeSec * 1000.0f);
+#endif
     auto &dispatcher = ctx.dispatcher();
     runtime_ = std::make_unique<runtime::RuntimeClient>(
         [rt_dir, tmp, data_dir](core::ChildSpec *spec, std::string *error) {

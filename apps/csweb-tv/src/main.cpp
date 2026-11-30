@@ -2,6 +2,7 @@
 //
 // CSWeb TV: a native webOS app that runs unchanged CloudStream plugins on the TV (apps/csweb-tv/README.md).
 #include "app/application.hpp"
+#include "app/legacy_performance.hpp"
 #include "ui/theme/theme.hpp"
 
 #include <cstdlib>
@@ -19,7 +20,10 @@ int main(int argc, char **argv) {
     wnk::app::AppConfig config;
     config.fallback_app_id = CSWEB_FALLBACK_APP_ID;
     config.title = CSWEB_WINDOW_TITLE;
-    config.worker_threads = 4;
+    // Legacy performance tuning (docs/legacy-build.md, docs/performance.md):
+    // older TVs have 2–4 slow cores, ~256–512 MB free RAM and weak GPUs.
+    // kLegacyWorkerThreads is 2 for legacy, 4 for the main package.
+    config.worker_threads = kLegacyWorkerThreads;
     // Symbols in provider names and row titles that the TV's fonts lack (CMakeLists.txt: Noto Emoji).
     config.fallback_fonts = {"emoji-font/NotoEmoji.ttf"};
     config.http = true;
@@ -28,5 +32,11 @@ int main(int argc, char **argv) {
     config.script_env_prefix = "WNK_CSWEB";
     // Scripted host runs (WNK_CSWEB_KEYS) step once per drawn frame: drawing every frame keeps them fast.
     if (std::getenv("WNK_CSWEB_KEYS")) config.redraw_on_change = false;
+#ifdef CSWEB_LEGACY
+    // Cap the render loop at 30 fps for legacy: old Mali GPUs (G51, G71) cannot fill 1080p at 60 fps
+    // with translucent glass surfaces. This halves the GPU load and leaves thermal headroom for
+    // the decoder. The main package is uncapped (vsync).
+    config.max_frame_time = kLegacyMaxFrameTimeSec;
+#endif
     return wnk::app::run(argc, argv, config, [] { return std::make_unique<csweb::app::Application>(); });
 }

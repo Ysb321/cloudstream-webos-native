@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "runtime/runtime_launcher.hpp"
 
+#include "app/legacy_performance.hpp"
+
 #include <nlohmann/json.hpp>
 
 #include <cerrno>

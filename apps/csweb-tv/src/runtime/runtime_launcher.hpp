@@ -23,7 +23,16 @@ struct LaunchPlan {
 // `runtime_dir`: the installed runtime (…/runtime-aarch64). `tmp_dir`: the app's tmpfs directory
 // (ctx.runtime_dir()). `data_dir`: plugin data (SharedPreferences of plugins). The service is started
 // with --serve; stderr goes to <tmp_dir>/runtime.log.
+// Default heap: 256 MB for the main package, 128 MB for legacy (old 32-bit TVs with ~256–512 MB free
+// RAM). Callers can pass a different value; the legacy tuning constant lives in app/legacy_performance.hpp.
 LaunchPlan plan_runtime_launch(const std::string &runtime_dir, const std::string &tmp_dir,
-                               const std::string &data_dir, int heap_mb = 256);
+                               const std::string &data_dir,
+                               int heap_mb =
+#ifdef CSWEB_LEGACY
+                                   128
+#else
+                                   256
+#endif
+);
 
 }  // namespace csweb::runtime

@@ -41,6 +41,7 @@ endif ()
 find_package(Threads REQUIRED)
 add_library(csweb_core STATIC
         src/app/deep_link.cpp
+        # src/app/legacy_performance.hpp: header-only tuning constants (#ifdef CSWEB_LEGACY), no .cpp
         src/core/child_process.cpp
         src/core/core_dumps.cpp
         src/core/dir_snapshot.cpp
