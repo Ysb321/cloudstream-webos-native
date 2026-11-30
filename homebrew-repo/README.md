@@ -1,45 +1,62 @@
-# Your Own Homebrew Channel Repository
+# Homebrew Channel Repository — raw.githubusercontent.com
 
-Host these files anywhere over HTTPS (GitHub Pages, your own server, Cloudflare Pages, etc.)
-to install CSWeb TV directly from your repo on any LG webOS TV.
+Install CSWeb TV directly from this repo on your LG webOS TV. **No separate hosting needed.**
+
+## Install on your TV (2 steps)
+
+### 1. On your TV: open Homebrew Channel → Settings → Add Repository
+
+Paste this URL:
+
+```
+https://raw.githubusercontent.com/Ysb321/cloudstream-webos-native/main/homebrew-repo/repo.json
+```
+
+### 2. CSWeb TV appears in the app list → press Install
+
+| Package | For TVs |
+|---|---|
+| **CSWeb TV** | 64-bit kernel, webOS ≥6.0 (2021+ models) |
+| **CSWeb TV Legacy** | 32-bit kernel, webOS 3.x–4.x (older models) |
+
+Don't know which? Install **Legacy** — it works on both.
+
+---
 
 ## Files
 
-| File | What it does |
+| File | Purpose |
 |---|---|
-| `repo.json` | **Repo index** — the Homebrew Channel reads this first. It lists every app in your repo. |
-| `org.csweb.tv.json` | Manifest for the **main** package (64-bit, webOS ≥6.0) |
-| `org.csweb.tv.legacy.json` | Manifest for the **legacy** package (32-bit, webOS ≥3.0) |
+| `repo.json` | Repo index — **paste this URL into the Homebrew Channel** |
+| `org.csweb.tv.json` | Main package manifest (64-bit) |
+| `org.csweb.tv.legacy.json` | Legacy package manifest (32-bit) |
 
-## How to use
+The JSON files are served by `raw.githubusercontent.com` straight from this repo.
+The IPK files are downloaded from GitHub Releases (fast CDN, proper binary serving).
 
-1. **Copy** this entire `homebrew-repo/` folder to your hosting (see below for options)
-2. **Download** the real `.ipk` files from [CSWeb TV releases](https://github.com/sostk/cloudstream-webos-native/releases) and place them next to the JSON files (or update `ipkUrl` to point anywhere)
-3. **Compute SHA-256** of each `.ipk`: `sha256sum org.csweb.tv_*.ipk` and paste it into the manifest JSON
-4. **On your TV:** open the Homebrew Channel → Settings → Add Repository → enter your repo URL:
-   ```
-   https://your-domain.com/homebrew-repo/repo.json
-   ```
-5. CSWeb TV will appear in the channel's app list. Press Install.
+---
 
-## Hosting options (any HTTPS works)
+## Build your own IPK
 
-### Option A: GitHub Pages (free, easiest)
-1. Create a new GitHub repo (e.g. `your-username/csweb-tv-repo`)
-2. Push these files to the `main` branch
-3. Go to Settings → Pages → enable GitHub Pages from `main` branch
-4. Your repo URL is: `https://your-username.github.io/csweb-tv-repo/repo.json`
+```bash
+# Legacy (old TVs, 32-bit ARM):
+tools/build-ipk.sh --legacy
 
-### Option B: Your own web server
-Just put the files in any web-accessible directory with HTTPS. Done.
+# Main (new TVs, 64-bit ARM):
+tools/build-ipk.sh
+```
 
-### Option C: Cloudflare Pages / Netlify / Vercel
-Connect a repo, push the files, get an HTTPS URL. Same process.
+Then update the SHA-256 in the manifest:
+```bash
+homebrew-repo/update-manifest.sh homebrew-repo/org.csweb.tv.legacy.json dist/org.csweb.tv.legacy_0.9.2_arm.ipk
+```
 
-## Updating apps
+---
 
-When you want to push a new version:
-1. Update the `version` field in the manifest JSON
-2. Update `ipkUrl` to the new `.ipk` filename
-3. Update `ipkHash.sha256` with the new file's hash
-4. The Homebrew Channel will show an "Update" button automatically
+## Update to a new version
+
+1. Build the new IPK: `tools/build-ipk.sh --legacy --version 0.9.3`
+2. Create a GitHub release with the IPK as an asset
+3. Update `version` and `ipkUrl` in the manifest JSON
+4. Update `ipkHash.sha256`
+5. Push to `main` — the Homebrew Channel picks it up automatically

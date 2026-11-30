@@ -1,13 +1,12 @@
 {
-  "name": "CSWeb TV Repository",
-  "description": "CSWeb TV — run CloudStream extensions natively on your LG webOS TV",
-  "iconUri": "https://raw.githubusercontent.com/sostk/cloudstream-webos-native/main/apps/csweb-tv/packaging/icons/largeIcon.png",
+  "name": "CSWeb TV",
+  "description": "Run CloudStream extensions natively on your LG webOS TV",
   "apps": [
     {
-      "manifestUrl": "org.csweb.tv.json"
+      "manifestUrl": "https://raw.githubusercontent.com/Ysb321/cloudstream-webos-native/main/homebrew-repo/org.csweb.tv.json"
     },
     {
-      "manifestUrl": "org.csweb.tv.legacy.json"
+      "manifestUrl": "https://raw.githubusercontent.com/Ysb321/cloudstream-webos-native/main/homebrew-repo/org.csweb.tv.legacy.json"
     }
   ]
 }
