@@ -1,0 +1,18 @@
+{
+  "id": "org.csweb.tv",
+  "version": "0.9.2",
+  "type": "native",
+  "title": "CSWeb TV",
+  "appDescription": "Run CloudStream extensions natively on your LG webOS TV. Browse, search and play from plugins (.cs3) that you add. Ships no content or extensions. Free software (GPL-3.0-or-later).",
+  "iconUri": "https://raw.githubusercontent.com/sostk/cloudstream-webos-native/main/apps/csweb-tv/packaging/icons/largeIcon.png",
+  "sourceUrl": "https://github.com/sostk/cloudstream-webos-native",
+  "rootRequired": false,
+  "ipkUrl": "org.csweb.tv_0.9.2_arm.ipk",
+  "ipkHash": {
+    "sha256": "REPLACE_WITH_YOUR_IPK_SHA256"
+  },
+  "category": "multimedia",
+  "requirements": {
+    "webosRelease": ">=6.0"
+  }
+}
